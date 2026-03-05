@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Образ жизни каракалпаков</title>
+  <link rel="shortcut icon" href="img/ico.png" type="images/png">
+  <style>
+    :root{
+      --bg:#0f1b2b;
+      --card:#13243a;
+      --text:#eaf0f8;
+      --muted:#b7c3d6;
+      --gold:#d4af37;
+      --shadow:0 8px 22px rgba(0,0,0,.35);
+      --line: rgba(212,175,55,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin:0; padding:0;
+      background:url('./img/BG.png') no-repeat center/cover fixed;
+      background-color:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background-color:var(--bg);
+      color:#fff;
+      padding:20px; text-align:center; margin-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+    header img{ width:65px; margin-right:10px; vertical-align:middle; }
+    header h1{ display:inline-block; font-size:24px; margin:0; }
+
+    .container{
+      padding:20px; max-width:900px; margin:0 auto;
+      background:var(--card); border-radius:10px; box-shadow:var(--shadow);
+      animation:slideIn 1s ease-in-out;
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter: blur(6px);
+    }
+    p{ font-size:18px; color:var(--text); }
+    h2{ color:#fff; margin-top:20px; font-size:25px; position:relative; }
+    h2::after{
+      content:""; display:block; height:3px; width:84px; margin-top:8px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      border-radius:999px;
+    }
+
+    .image-container{ text-align:center; margin:20px 0; }
+    .image-container img{
+      max-width:100%; height:auto; border-radius:10px;
+      transition:transform .3s ease, box-shadow .3s ease;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .image-container img:hover{ transform:scale(1.04); box-shadow:0 14px 28px rgba(0,0,0,.45); }
+    .caption{ margin-top:10px; font-size:14px; color:var(--muted); }
+
+    .fade-in{ animation:fadeIn 2s ease-in-out; }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes slideIn{ from{ transform:translateY(50px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+
+    /* ===== Выделение целого предложения (hover-подсказка) ===== */
+    .mark{
+      position:relative;
+      display:inline;
+      padding:0 .2em;
+      border-radius:8px;
+      cursor:help;
+      background:rgba(212,175,55,.08);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.22);
+      transition:filter .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .mark:hover{
+      filter:brightness(1.08);
+      background:rgba(212,175,55,.12);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.35);
+    }
+
+    /* Popover (одно на весь сайт) */
+    .term-popover{
+      position:fixed;
+      z-index:9999;
+      width:min(380px, calc(100vw - 28px));
+      background:rgba(10,18,30,.92);
+      border:1px solid rgba(212,175,55,.45);
+      box-shadow:0 18px 50px rgba(0,0,0,.55);
+      border-radius:12px;
+      padding:12px 12px 10px;
+      backdrop-filter: blur(10px);
+      display:none;
+      transform: translateY(6px);
+      opacity:0;
+      transition:opacity .14s ease, transform .14s ease;
+    }
+    .term-popover.show{
+      display:block;
+      opacity:1;
+      transform: translateY(0);
+    }
+    .term-popover .t-title{
+      font-weight:800;
+      color:#fff;
+      font-size:15px;
+      margin:0 0 6px 0;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .term-popover .t-badge{
+      font-size:12px;
+      color:var(--gold);
+      border:1px solid rgba(212,175,55,.35);
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(212,175,55,.08);
+      white-space:nowrap;
+    }
+    .term-popover .t-desc{
+      margin:0;
+      font-size:14px;
+      line-height:1.35;
+      color:rgba(234,240,248,.92);
+    }
+    .term-popover .t-hint{
+      margin-top:8px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:8px;
+    }
+
+    /* ===== Компактный мини-таймлайн ===== */
+    .mini-timeline{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,27,43,.35);
+      box-shadow:0 10px 26px rgba(0,0,0,.25);
+    }
+    .mini-timeline .tl-row{
+      display:grid;
+      grid-template-columns: 84px 14px 1fr;
+      gap:12px;
+      align-items:start;
+      padding:8px 0;
+    }
+    .mini-timeline .tl-row + .tl-row{
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .mini-timeline .tl-year{
+      font-weight:800;
+      color:#fff;
+      font-size:14px;
+      letter-spacing:.3px;
+      opacity:.95;
+    }
+    .mini-timeline .tl-dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      margin-top:3px;
+      background:var(--gold);
+      box-shadow:0 0 0 4px rgba(212,175,55,.14);
+      position:relative;
+    }
+    .mini-timeline .tl-dot::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:12px;
+      transform:translateX(-50%);
+      width:2px;
+      height:calc(100% + 12px);
+      background:linear-gradient(to bottom, rgba(212,175,55,.55), rgba(212,175,55,0));
+      opacity:.7;
+    }
+    .mini-timeline .tl-row:last-child .tl-dot::after{ display:none; }
+    .mini-timeline .tl-text{
+      color:rgba(234,240,248,.92);
+      font-size:14px;
+      line-height:1.35;
+    }
+    .mini-timeline .tl-text strong{ color:#fff; }
+    .mini-timeline .tl-note{
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:10px;
+    }
+
+    footer{
+      position:relative;
+      padding:14px 14px;
+      background-color:var(--bg);
+      color:#fff;
+      margin-top:20px;
+      border-top:1px solid var(--line);
+    }
+    .footer-inner{
+      max-width:900px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .footer-text{
+      text-align:center;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+    }
+
+    @media (max-width: 740px){
+      p{ font-size:17px; }
+      .mini-timeline .tl-row{ grid-template-columns: 76px 14px 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./img/LOGO.png" alt="Логотип" title="Логотип">
+    <h1>3.17. Образ жизни каракалпаков</h1>
+  </header>
+
+  <div class="container">
+
+    <section>
+      <h2>Социальная жизнь и управление</h2>
+      <p>
+        <span class="mark" data-title="Важно">
+          В социальной жизни каракалпаков родо-племенные отношения были довольно устойчивыми.
+        </span>
+        Каждым родом или племенем руководили бии (вожди), а военные части возглавляли батыри.
+      </p>
+      <p>
+        Среди населения большую роль играли духовные лица — шейхи и ходжи.
+        Первичной административной единицей был аул, жизнью которого руководил Совет аксакалов (старейшин).
+        Также существовали должности юзбаши, мираббаши, казн и раис.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K1.png" alt="Социальная жизнь каракалпаков" title="Социальная жизнь каракалпаков">
+        <div class="caption">Аул, аксакалы, бии и батыри — основа общественного устройства</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Бии и административные центры</h2>
+      <p>
+        Ранее бии избирались на родовых собраниях.
+        Однако после подчинения каракалпаков Хивинскому ханству глав биев стал назначать хан,
+        и назначенному бию подчинялись другие бии.
+      </p>
+      <p>
+        <span class="mark" data-title="Запомни">
+          Основными административными центрами каракалпаков стали Кунград (левый берег Амударьи) и Чимбай (правый берег).
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K2.png" alt="Кунград и Чимбай" title="Кунград и Чимбай">
+        <div class="caption">Кунград и Чимбай — ключевые центры управления</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Имущественное расслоение</h2>
+      <p>
+        Среди населения усиливалось имущественное расслоение.
+        Коллективное владение землёй постепенно исчезало, формировался слой крупных землевладельцев.
+      </p>
+      <p>
+        В животноводстве появлялись хозяйства, владевшие тысячами голов крупного рогатого скота, овец, коз, лошадей и верблюдов,
+        а богатые рыбные водоёмы переходили в частное владение.
+        Увеличивалось число малоимущих, не имевших ни земли, ни скота.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K3.png" alt="Имущественное расслоение" title="Имущественное расслоение">
+        <div class="caption">От общинных форм к частному владению: рост бедности и аренды</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Хозяйственная жизнь: земледелие и ирригация</h2>
+      <p>
+        Каракалпаки с древних времён занимались земледелием и скотоводством.
+        В эпосе «Кырккыз» есть сведения о том, как они осваивали земли, строили ирригационные сооружения,
+        обрабатывали землю и выращивали зерновые культуры, а также создавали сады.
+      </p>
+      <p>
+        <span class="mark" data-title="Важно">
+          Каналы и оросительные сооружения в бассейнах Янгидарьи и Кувандарьи свидетельствуют о ведущей роли земледелия.
+        </span>
+        Выращивали пшеницу, ячмень, просо и другие культуры, получая богатые урожаи.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K4.png" alt="Земледелие и ирригация" title="Земледелие и ирригация">
+        <div class="caption">Каналы, арыки и оазисы — основа устойчивого земледелия</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Скотоводство, рыболовство и охота</h2>
+      <p>
+        В экономике важное место занимало скотоводство: разводили крупный рогатый скот, овец, коз, лошадей и верблюдов.
+        Скотоводы круглый год перегоняли стада на богатые пастбища, используя волов и верблюдов в упряжке для перевозки имущества.
+      </p>
+      <p>
+        Для зимовки заготавливали корм, особенно тростник.
+        <span class="mark" data-title="Запомни">
+          Особое значение имело рыболовство: побережья Аральского моря и бассейны рек давали большие возможности для рыбного промысла.
+        </span>
+        Рыболовство и охота были дополнительными источниками пропитания.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K5.png" alt="Скотоводство и рыболовство" title="Скотоводство и рыболовство">
+        <div class="caption">Пастбища, тростник на зимовку и рыбные промыслы Приаралья</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Ремесло и мастера</h2>
+      <p>
+        В каждом ауле и селе были плотники, кузнецы, изготовители повозок, седельники, сапожники и ювелиры.
+        Каракалпакские мастера изготавливали водоподъёмные сооружения (чигири), лодки и юрты.
+      </p>
+      <p>
+        Они занимались ткачеством, ковроделием, изготовлением войлока (кигиза), делали изделия из циновки,
+        а тандыр и глиняная посуда пользовались большим спросом.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K6.png" alt="Ремесло каракалпаков" title="Ремесло каракалпаков">
+        <div class="caption">Кузнецы, ткачи, ювелиры и мастера по дереву — опора хозяйства</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Жилища: «кара уй» и другие типы домов</h2>
+      <p>
+        Жилища строились в зависимости от географического положения и климата.
+        Самым любимым и удобным для любого климата жилищем была юрта, которую называли
+        <span class="mark" data-title="Термин">
+          «кара уй» («чёрный дом»).
+        </span>
+      </p>
+      <p>
+        Помимо юрт существовали глинобитные дома «кокра», а иногда — полуземлянки.
+        Зажиточные каракалпаки имели просторные дворы из пахсы, окружённые стеной.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K7.png" alt="Жилища каракалпаков" title="Жилища каракалпаков">
+        <div class="caption">Юрта («кара уй»), глинобитные дома и дворы из пахсы</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Налоги и обязательства</h2>
+      <p>
+        С земледельцев взимали налог сальгут (земельный налог), со скотоводов — закят,
+        а с населения — ушур в пользу духовенства. Размер налогов определяли ханские чиновники.
+      </p>
+      <p>
+        Земельный налог налагался на весь род или племя.
+        Бии и чиновники также взимали дополнительные налоги.
+        В случае военной угрозы вводился казан (хозяйственный налог), а молодые люди обязаны были проходить военную службу.
+      </p>
+      <p>
+        Помимо налогов народ принудительно привлекали к общественным работам:
+        рытью каналов и арыков, очистке ирригационных сооружений.
+      </p>
+    </section>
+
+    <section>
+      <h2>Фольклор, искусство и музыка</h2>
+      <p>
+        Устное народное творчество каракалпаков богато: ценились мастера слова — чечаны и бахши (жировы),
+        а при старейшинах находились сказители-кыссахоны.
+      </p>
+      <p>
+        Как у узбеков есть Афанди, так и у каракалпаков есть народный шутник — Умирбек-лакки,
+        который высмеивал недостатки общества и разоблачал нечестных чиновников и лицемерных духовных деятелей.
+      </p>
+      <p>
+        Богатая история отражена в эпосах: «Кырккыз», «Аппамыш», «Кублан», «Мастпошшо», «Эдигей».
+        В песнях прославлялись герои — Маман-батыр, Есенгелди-махрам, Ойдостбий, Ерназарбий.
+      </p>
+      <p>
+        <span class="mark" data-title="Термин">
+          Кобыз — струнный музыкальный инструмент (кыл-кобыз, кобуз), известный у тюркских народов.
+        </span>
+        Исполнение сопровождалось кобызом, дутаром, гиджаком, сурнаем и ногарой.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K8.png" alt="Фольклор и музыка" title="Фольклор и музыка">
+        <div class="caption">Эпосы, песни и инструменты: кобыз, дутар, гиджак, сурнай, ногара</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Таймлайн</h2>
+
+      <div class="mini-timeline" aria-label="Мини-таймлайн ключевых элементов образа жизни">
+        <div class="tl-row">
+          <div class="tl-year">Общество</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Управление:</strong> аул, аксакалы, бии и батыри; духовные лица влияли на жизнь общества.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">Хозяйство</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Земледелие:</strong> каналы Янгидарьи и Кувандарьи, урожаи зерновых и сады.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">Промыслы</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Скотоводство:</strong> круглогодичные перегоны стад; <strong>рыболовство:</strong> Приаралье и бассейны рек.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">Ремесло</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Мастера:</strong> кузнецы, плотники, ткачи, ювелиры; войлок, ковры, тандыр, посуда.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">Быт</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Жилища:</strong> юрта «кара уй», глинобитные дома «кокра», дворы из пахсы.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">Культура</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Фольклор:</strong> эпосы и сказители; <strong>музыка:</strong> кобыз, дутар, гиджак и др.</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Popover для выделенных предложений -->
+  <div class="term-popover" id="termPopover" role="dialog" aria-hidden="true">
+    <div class="t-title">
+      <span id="tpTitle">Важно</span>
+      <span class="t-badge" id="tpBadge">Контроль</span>
+    </div>
+    <p class="t-desc" id="tpDesc"></p>
+    <div class="t-hint" id="tpHint">Наведи на выделенное предложение — подсказка появится. На телефоне: тап.</div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">
+        &copy; 2026 Leader IT Образовательный контент с поддержкой ИИ — Образ жизни каракалпаков
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const pop = document.getElementById('termPopover');
+      const tpTitle = document.getElementById('tpTitle');
+      const tpDesc  = document.getElementById('tpDesc');
+      const tpBadge = document.getElementById('tpBadge');
+
+      const FIXED_DESC = "Эти события встретятся в контрольном тестировании, будьте внимательны.";
+
+      let hideTimer = null;
+      let lockedByTap = false;
+
+      function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+      function placePopoverNear(el){
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        const desiredX = r.left + Math.min(r.width, 120) + 10;
+        const desiredY = r.top + r.height + 10;
+        pop.style.left = clamp(desiredX, pad, window.innerWidth - pop.offsetWidth - pad) + 'px';
+        pop.style.top  = clamp(desiredY, pad, window.innerHeight - pop.offsetHeight - pad) + 'px';
+      }
+
+      function showFor(el){
+        if (!el) return;
+        tpTitle.textContent = el.getAttribute('data-title') || "Важно";
+        tpBadge.textContent = "Контроль";
+        tpDesc.textContent  = FIXED_DESC;
+        pop.style.display = 'block';
+        placePopoverNear(el);
+        pop.classList.add('show');
+        pop.setAttribute('aria-hidden', 'false');
+      }
+
+      function hide(){
+        pop.classList.remove('show');
+        pop.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          if (!pop.classList.contains('show')) pop.style.display = 'none';
+        }, 140);
+      }
+
+      function scheduleHide(){
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (!lockedByTap) hide();
+        }, 120);
+      }
+
+      document.querySelectorAll('.mark').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          lockedByTap = false;
+          clearTimeout(hideTimer);
+          showFor(el);
+        });
+        el.addEventListener('mouseleave', () => scheduleHide());
+      });
+
+      pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      pop.addEventListener('mouseleave', () => scheduleHide());
+
+      document.addEventListener('touchstart', (e) => {
+        const t = e.target.closest && e.target.closest('.mark');
+        if (t){
+          if (pop.classList.contains('show')) {
+            lockedByTap = false;
+            hide();
+          } else {
+            lockedByTap = true;
+            showFor(t);
+          }
+        } else {
+          lockedByTap = false;
+          hide();
+        }
+      }, {passive:true});
+
+      window.addEventListener('scroll', () => { lockedByTap = false; hide(); }, {passive:true});
+      window.addEventListener('resize', () => { lockedByTap = false; hide(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape'){ lockedByTap = false; hide(); }
+      });
+    })();
+  </script>
+</body>
+</html>
